@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Join a Battle Boats table</title>
+<style>
+  :root { --ink:#0B1B2B; --navy:#123A5A; --deep:#0A2C48; --sea:#1B7FB0; --cream:#F4E9D0; --gold:#FFD23F; --orange:#FF9F2E; --green:#4CC26A; --soft:#BFD9EA; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:18px;
+         background: radial-gradient(circle at 50% 0%, #1B5E8A 0%, var(--deep) 45%, var(--ink) 100%);
+         color: var(--cream); font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+  main { width:min(94vw, 460px); background:var(--navy); border:3px solid var(--gold); border-radius:22px;
+         padding:28px 22px 24px; text-align:center; box-shadow:0 10px 0 rgba(0,0,0,.35), 0 18px 40px rgba(0,0,0,.45); }
+  .logo { font-size:3rem; line-height:1; margin-bottom:6px; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+  h1 { margin:0 0 4px; font-size:2rem; color:var(--gold); text-shadow:0 3px 0 rgba(0,0,0,.35); letter-spacing:.5px; }
+  p { margin:8px 0; line-height:1.45; }
+  .lead { font-size:1.15rem; color:#fff; }
+  .btn { display:block; width:100%; margin:14px 0 0; padding:16px; border:0; border-radius:14px; font-size:1.15rem;
+         font-weight:800; text-decoration:none; cursor:pointer; box-shadow:0 5px 0 rgba(0,0,0,.35); }
+  .btn:active { transform: translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.35); }
+  .primary { background:var(--green); color:#06240F; font-size:1.4rem; padding:20px; }
+  .gold { background:var(--gold); color:#3A2A00; }
+  .sea { background:var(--sea); color:#fff; }
+  .small { background:transparent; color:var(--soft); box-shadow:none; border:2px solid rgba(191,217,234,.45); font-size:1rem; padding:12px; }
+  .gets { margin-top:22px; padding-top:16px; border-top:2px dashed rgba(255,210,63,.45); }
+  .gets h2 { margin:0; font-size:1.05rem; color:var(--gold); }
+  .gets .row { display:flex; gap:10px; }
+  .gets .row .btn { flex:1; margin-top:10px; padding:14px 6px; font-size:1rem; }
+  .msg { min-height:1.4em; font-size:.95rem; color:var(--gold); }
+  .err { color:#FF8A80; font-size:1.1rem; }
+  .hint { font-size:.9rem; color:var(--soft); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true">&#9875;</div>
+  <h1>Battle Boats</h1>
+  <div id="ok" hidden>
+    <p class="lead">You've been invited to a Battle Boats table!</p>
+    <button id="open" class="btn primary" type="button">Open Battle Boats</button>
+    <button id="copy" class="btn gold" type="button">Copy invite code</button>
+    <p id="msg" class="msg" aria-live="polite"></p>
+    <p class="hint">Already have Battle Boats? Tap <b>Open Battle Boats</b>.<br>On a computer, you can also copy the invite and use <b>Join &rarr; Paste invite</b> in the game.</p>
+    <div class="gets">
+      <h2>Don't have Battle Boats yet? Get it here:</h2>
+      <a id="android" class="btn sea" href="https://drive.google.com/file/d/170R4kW8a1V_AOdRCJ0ZvT0Gs_cym7EBW/view?usp=drive_link">Android</a>
+      <div class="row">
+        <a id="windows" class="btn small" href="https://drive.google.com/file/d/1yGQU0iyTNqGgYMYfO8h-9LxhqfnIXC4E/view?usp=drive_link">Windows</a>
+        <a id="linux" class="btn small" href="https://drive.google.com/file/d/1FmaXheAusarUdrJMCntIhI43bFxiDSDn/view?usp=drive_link">Linux</a>
+      </div>
+      <p class="hint">After installing, open this invite link again, or copy the invite and tap <b>Paste invite</b>.</p>
+    </div>
+  </div>
+  <div id="bad" hidden>
+    <p class="err">This invite link looks incomplete. Ask your friend to send it again.</p>
+    <div class="gets">
+      <h2>Get Battle Boats:</h2>
+      <a class="btn sea" href="https://drive.google.com/file/d/170R4kW8a1V_AOdRCJ0ZvT0Gs_cym7EBW/view?usp=drive_link">Android</a>
+      <div class="row">
+        <a class="btn small" href="https://drive.google.com/file/d/1yGQU0iyTNqGgYMYfO8h-9LxhqfnIXC4E/view?usp=drive_link">Windows</a>
+        <a class="btn small" href="https://drive.google.com/file/d/1FmaXheAusarUdrJMCntIhI43bFxiDSDn/view?usp=drive_link">Linux</a>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+// Everything stays on this device: no analytics, no external scripts, no network requests.
+// The invite code lives in the URL fragment (#c=...), which browsers never send to the web server.
+(function () {
+  var ANDROID_PACKAGE = "com.offgridgames.battleboats"; // PlayerSettings applicationIdentifier (Android)
+  var PAGE = "https://crazycanadia.github.io/battleboats/join/";
+
+  function readCode() {
+    var src = (location.hash || "").replace(/^#/, "");
+    if (!src) src = (location.search || "").replace(/^\?/, "");
+    var parts = src.split("&");
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].slice(0, 2).toLowerCase() !== "c=") continue;
+      var v;
+      try { v = decodeURIComponent(parts[i].slice(2)); } catch (e) { continue; }
+      v = v.trim();
+      if (/^HTR1\.[A-Za-z0-9_-]{20,200}$/.test(v)) return v;
+    }
+    return null;
+  }
+  var code = readCode();
+  if (!code) { document.getElementById("bad").hidden = false; return; }
+  document.getElementById("ok").hidden = false;
+
+  var enc = encodeURIComponent(code);
+  var inviteLink = PAGE + "#c=" + enc;
+  var ua = navigator.userAgent;
+  var isAndroid = /Android/i.test(ua);
+  var appLink = "battleboats://join?c=" + enc;
+  // Android, app not installed: Chrome opens browser_fallback_url, which is this page again with "noapp=1" (no auto-open loop).
+  var noApp = /(^|&)noapp=1(&|$)/.test((location.hash || "").replace(/^#/, ""));
+  var fallbackUrl = location.origin + location.pathname + "#c=" + enc + "&noapp=1";
+  var openLink = isAndroid
+    ? "intent://join?c=" + enc + "#Intent;scheme=battleboats;package=" + ANDROID_PACKAGE +
+      ";S.browser_fallback_url=" + encodeURIComponent(fallbackUrl) + ";end"
+    : appLink;
+
+  var msg = document.getElementById("msg");
+
+  function copyText(text, done) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta); done(ok);
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+      else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  document.getElementById("copy").addEventListener("click", function () {
+    copyText(inviteLink, function (ok) {
+      msg.textContent = ok ? "Invite copied! Open Battle Boats, tap Join, then Paste invite." : "Couldn't copy automatically. Copy the address from the address bar instead.";
+    });
+  });
+
+  // Copy the invite when heading to a download, so the game can offer "Join copied invite?" after installing.
+  function copyQuiet() { copyText(inviteLink, function () {}); }
+  var links = document.querySelectorAll("#ok .gets a");
+  for (var k = 0; k < links.length; k++) links[k].addEventListener("click", copyQuiet);
+
+  document.getElementById("open").addEventListener("click", function () {
+    copyQuiet();
+    window.location.href = openLink;
+    if (!isAndroid) {
+      var t = setTimeout(function () {
+        if (!document.hidden) msg.textContent = "Battle Boats didn't open? Use Copy invite code, or get the game below.";
+      }, 2000);
+      window.addEventListener("blur", function () { clearTimeout(t); }, { once: true });
+    }
+  });
+
+  if (noApp) msg.textContent = "Battle Boats isn't installed on this device yet. Get it below, then open this link again.";
+
+  // Try to open the app right away (works when installed; browsers may ask "Open Battle Boats?").
+  // In-app browsers such as Messenger's often block this, so the Open Battle Boats button stays visible.
+  if (!noApp) { try { window.location.href = openLink; } catch (e) {} }
+})();
+</script>
+</body>
+</html>
